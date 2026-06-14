@@ -1,0 +1,2824 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ERP 餐飲後勤管理系統答題遊戲</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #111316;
+      --panel: #1a1d22;
+      --panel-2: #22262d;
+      --line: #323842;
+      --text: #eef2f6;
+      --muted: #aeb8c6;
+      --accent: #4fb3ff;
+      --accent-2: #56d6a3;
+      --warn: #ffcc66;
+      --bad: #ff7f87;
+      --good: #5fe08f;
+      --shadow: 0 20px 60px rgba(0, 0, 0, .32);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Microsoft JhengHei", "Noto Sans TC", system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+    }
+
+    .app {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+    }
+
+    aside {
+      border-right: 1px solid var(--line);
+      background: #15181d;
+      padding: 24px 18px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: auto;
+    }
+
+    main {
+      padding: 28px;
+      display: grid;
+      align-content: start;
+      gap: 18px;
+    }
+
+    .brand h1 {
+      margin: 0 0 8px;
+      font-size: 22px;
+      line-height: 1.25;
+      letter-spacing: 0;
+    }
+
+    .brand p {
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.6;
+      font-size: 14px;
+    }
+
+    .stats {
+      display: grid;
+      gap: 10px;
+      margin: 22px 0;
+    }
+
+    .stat {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      border-radius: 8px;
+      padding: 12px;
+    }
+
+    .stat strong {
+      display: block;
+      font-size: 22px;
+      line-height: 1.2;
+    }
+
+    .stat span {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .filters {
+      display: grid;
+      gap: 8px;
+    }
+
+    .filter {
+      border: 1px solid var(--line);
+      background: transparent;
+      border-radius: 8px;
+      padding: 10px 12px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .filter.active,
+    .filter:hover {
+      border-color: var(--accent);
+      background: rgba(79, 179, 255, .12);
+    }
+
+    .filter small {
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      border: 1px solid var(--line);
+      background: var(--panel);
+      border-radius: 8px;
+      padding: 14px;
+    }
+
+    .toolbar h2 {
+      margin: 0;
+      font-size: 18px;
+    }
+
+    .actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+      border-radius: 8px;
+      padding: 10px 12px;
+      cursor: pointer;
+    }
+
+    .btn.primary {
+      background: var(--accent);
+      color: #081018;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    .btn:hover {
+      filter: brightness(1.08);
+    }
+
+    .card {
+      border: 1px solid var(--line);
+      background: var(--panel);
+      border-radius: 8px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .question-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 18px 18px 0;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      min-height: 28px;
+      border: 1px solid var(--line);
+      background: var(--panel-2);
+      border-radius: 999px;
+      padding: 4px 10px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .question {
+      padding: 18px;
+      display: grid;
+      gap: 16px;
+    }
+
+    .question h3 {
+      margin: 0;
+      font-size: 20px;
+      line-height: 1.65;
+      white-space: pre-wrap;
+    }
+
+    .options {
+      display: grid;
+      gap: 10px;
+    }
+
+    .option {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 38px minmax(0, 1fr);
+      align-items: start;
+      gap: 10px;
+      border: 1px solid var(--line);
+      background: #181b20;
+      border-radius: 8px;
+      padding: 12px;
+      text-align: left;
+      cursor: pointer;
+      line-height: 1.55;
+    }
+
+    .option .letter {
+      display: inline-grid;
+      place-items: center;
+      width: 30px;
+      height: 30px;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .option.selected {
+      border-color: var(--accent);
+      background: rgba(79, 179, 255, .12);
+    }
+
+    .option.correct {
+      border-color: var(--good);
+      background: rgba(95, 224, 143, .12);
+    }
+
+    .option.wrong {
+      border-color: var(--bad);
+      background: rgba(255, 127, 135, .12);
+    }
+
+    .feedback {
+      display: none;
+      border: 1px solid var(--line);
+      background: #15181d;
+      border-radius: 8px;
+      padding: 14px;
+      line-height: 1.7;
+      color: var(--muted);
+    }
+
+    .feedback.show {
+      display: block;
+    }
+
+    .feedback strong.good { color: var(--good); }
+    .feedback strong.bad { color: var(--bad); }
+
+    .question-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .empty {
+      border: 1px dashed var(--line);
+      background: var(--panel);
+      border-radius: 8px;
+      padding: 28px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    @media (max-width: 900px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+
+      aside {
+        position: static;
+        height: auto;
+      }
+
+      main {
+        padding: 18px;
+      }
+
+      .filters {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 560px) {
+      .filters {
+        grid-template-columns: 1fr;
+      }
+
+      .question h3 {
+        font-size: 17px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside>
+      <section class="brand">
+        <h1>ERP 餐飲後勤題庫</h1>
+        <p>依照你之前的題庫規則製作：分類練習、答後解析、錯題反覆複習到全對。</p>
+      </section>
+
+      <section class="stats" aria-label="答題統計">
+        <div class="stat"><strong id="score">0</strong><span>答對題數</span></div>
+        <div class="stat"><strong id="accuracy">0%</strong><span>正確率</span></div>
+        <div class="stat"><strong id="streak">0</strong><span>連續答對</span></div>
+      </section>
+
+      <nav class="filters" id="filters" aria-label="題目分類"></nav>
+    </aside>
+
+    <main>
+      <section class="toolbar">
+        <div>
+          <h2 id="poolTitle">全部題目</h2>
+          <span class="badge" id="poolMeta">0 題</span>
+        </div>
+        <div class="actions">
+          <button class="btn" id="shuffleBtn">隨機出題</button>
+          <button class="btn" id="resetBtn">重設進度</button>
+        </div>
+      </section>
+
+      <section class="card" id="quizCard">
+        <div class="question-head">
+          <span class="badge" id="categoryBadge">分類</span>
+          <span class="badge" id="progressBadge">第 0 / 0 題</span>
+        </div>
+        <div class="question">
+          <h3 id="questionText"></h3>
+          <div class="options" id="options"></div>
+          <div class="feedback" id="feedback"></div>
+          <div class="question-actions">
+            <button class="btn" id="markBtn">加入錯題複習</button>
+            <div class="actions">
+              <button class="btn" id="prevBtn">上一題</button>
+              <button class="btn primary" id="submitBtn">送出答案</button>
+              <button class="btn" id="nextBtn">下一題</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="empty" id="emptyState" hidden>
+        目前這個分類沒有題目。
+      </section>
+    </main>
+  </div>
+
+  <script id="source-operations" type="text/plain">
+1.
+今日PAPA PUFF 泡芙專賣店進的一批水果泡芙到貨了，決定明日就開始販售，然而，卻發現泡芙有損壞的情況發生，決定要退貨給供應商，請問PAPA PUFF 泡芙專賣店退貨時，可以根據進貨單的何項資料拷貝進貨單，得知本次進貨的數量與金額?
+ 
+單選題 (2 分) 2分
+
+A
+.
+廠商編號
+
+B
+.
+單據日期
+
+C
+.
+收款方式。
+
+D
+.
+進貨單號
+正確答案: D
+
+3.
+進貨單據作業是在何種功能選項下執行 (1)54A 廠商進貨維護 (2)54C 廠商進退維護 (3)44A 每日銷售維護 (4)44C 每日銷退維護
+ 回答錯誤
+單選題 (2 分) 0分
+
+A
+.
+2
+
+B
+.
+1
+
+C
+.
+4
+
+D
+.
+3
+
+正確答案: B
+4.
+有關 44A 每日銷售維護功能選項可以執行那些單據作業性質？ 
+
+(1) 銷貨 (2)招待 (3)銷退 (4)銷折。 回答錯誤
+單選題 (2 分) 0分
+
+A
+.
+12
+
+B
+.
+13
+
+C
+.
+34
+
+D
+.
+24
+
+正確答案: A
+5.
+下列何者為採購模組下之功能 (1) 材料商品維護 (2) 廠商資料維護 (3) 員工資料維護 (4) 客戶資料維護?
+ 回答錯誤
+單選題 (2 分) 0分
+
+A
+.
+1234
+
+B
+.
+23
+
+C
+.
+123
+
+D
+.
+12
+
+正確答案: B
+6.
+PAPA PUFF 泡芙專賣店由於近幾個月來銷售量不如以往來得亮眼，因此主管想知道是否因為行銷廣告上出了問題，想調查近幾個月的「廣告費用」，請問主管可以利用本系統中的何項功能查詢?
+ 回答錯誤
+單選題 (2 分) 0分
+
+A
+.
+91F.銀行帳戶維護
+
+B
+.
+92A.會計科目維護
+
+C
+.
+96D.材料商品維護
+
+D
+.
+93A.員工資料維護。
+
+正確答案: B
+7.
+請問「99P.萬用片語維護」是屬於何種模組下之功能?
+  
+單選題 (2 分) 2分
+
+A
+.
+財務模組
+
+B
+.
+系統維護模組。
+
+C
+.
+生產模組
+
+D
+.
+總帳模組
+
+正確答案: B
+8.「PAPA PUFFS 泡芙專賣店」販售多種泡芙，包含巧克力泡芙、紅豆泡芙、芒果泡芙、鮮奶油泡芙等，Chris 店長想透過「餐飲後勤管理系統管理」自家商品資料，應該使用下列何項系統功能？ 回答錯誤
+單選題 (2 分) 0分
+
+A
+.
+95A.廠商資料維護
+
+B
+.
+93A.員工資料維護
+
+C
+.
+83G.每日生產維護
+
+D
+.
+ 96D.材料商品維護
+
+正確答案: D
+9.
+請問當商品銷貨或銷退作業完成時會獲取何項資訊，以利往後可以在「25A.每日傳票維護」中查詢與追蹤該次銷貨或銷退內容?
+ 回答錯誤
+單選題 (2 分) 0分
+
+A
+.
+單據日期
+
+B
+.
+立帳傳票
+
+C
+.
+銷貨單號
+
+D
+.
+客戶編號
+正確答案: B
+10.
+所謂「80/20 法則」即代表一間餐廳80%的利潤，來自20%的忠實客戶，因此維持客戶關係對於一間餐飲業是非常重要的，本系統中的何種功能可以協助客戶關係管理，提升客戶忠誠度?
+  
+單選題 (2 分) 2分
+
+A
+.
+95A.廠商資料維護。
+
+
+
+B
+.
+ 93A.員工資料維護
+
+C
+.
+94A.客戶資料維護
+
+D
+.
+96D.材料商品維護
+正確答案: C
+11.對廠商名稱、應付金額、產品名稱等維度做「交叉分析」或「篩選」時可以在何種功能選項下執行： 回答錯誤
+單選題 (2 分) 0分
+
+A
+.
+91F 銀行帳戶維護
+
+B
+.
+54J 材料進貨分析
+
+C
+.
+92A 會計科目維護
+
+D
+.
+ 93A 員工資料維護
+
+正確答案: B
+12.請問如需在系統中將經常發生的交易事項設定為固定傳票，需使用系統中哪一功能？ 
+單選題 (2 分) 2分
+
+A
+.
+每日傳票維護
+
+B
+.
+傳票型版維護
+
+C
+.
+銀行帳戶維護
+
+D
+.
+會計科目維護。
+
+正確答案: B
+13.請問如需在系統中查詢某一筆費用之支付明細，需使用系統中哪一功能？ 
+單選題 (2 分) 2分
+
+A
+.
+行銷專案維護
+
+B
+.
+會計科目維護
+
+C
+.
+每日傳票維護 
+
+D
+.
+銀行帳戶維護
+
+正確答案: B
+14.請問「95A.廠商資料維護」是屬於何種模組下之功能？ 回答錯誤
+單選題 (2 分) 0分
+
+A
+.
+生產模組
+
+B
+.
+採購模組
+
+C
+.
+銷貨模組
+
+D
+.
+付款模組 
+
+正確答案: B
+15.
+進退單據作業是在何種功能選項下執行 (1)54A 廠商進貨維護 (2)54C 廠商進退維護 (3)44A 每日銷售維護 (4)44C 每日銷退維護
+ 
+單選題 (2 分) 2分
+
+A
+.
+2
+
+B
+.
+3
+
+C
+.
+1
+
+D
+.
+4
+
+正確答案: A
+16.
+下列何者為導入ERP 餐飲系統能夠為PAPA PUFF 泡芙專賣店帶來的優勢 (1) 資料保存的完整度 (2) 整合店內資料並即時查詢所欲得到的資訊 (3) 導入成本高 (4) 操作人員需具備一定會計與資訊系統知識?
+  回答錯誤
+單選題 (2 分) 0分
+
+A
+.
+13
+
+B
+.
+12
+
+C
+.
+1234
+
+D
+.
+123
+
+正確答案: B
+17.一般大企業的採購流程作業有：(1)採購(2)請購(3)品檢(4)入庫(5) 收貨等五項，其作業順序依次為？ 
+單選題 (2 分) 2分
+
+A
+.
+12534
+
+B
+.
+21345
+
+C
+.
+12345
+
+D
+.
+21534
+
+正確答案: D
+18.
+月底PAPA PUFF 泡芙專賣店將要結算本月份的收入，並打算向本月份賒購商品的客戶收取應收帳款，請問可以使用本系統中何項功能，協助查詢本月份尚未結清的銷貨單?
+ 
+單選題 (2 分) 2分
+
+A
+.
+44A.每日銷貨維護
+
+B
+.
+44C.每日銷退維護
+
+C
+.
+44J.商品銷貨分析。
+
+D
+.
+44I.客戶銷貨分析
+
+正確答案: D
+19.
+請問「12A.傳票型版維護」是屬於何種模組下之功能？
+
+  回答錯誤
+單選題 (2 分) 0分
+
+A
+.
+總帳模組 
+
+B
+.
+財務模組
+
+C
+.
+收款模組  
+
+D
+.
+付款模組
+
+正確答案: A
+20.
+對於客戶簡稱、應收金額等維度做篩選可在那些功能選項中執行(1)44J 商品銷貨分析(2)92A會計科目維護(3)25A 每日傳票維護(4)93A 員工資料維護
+ 回答錯誤
+單選題 (2 分) 0分
+
+A
+.
+2
+
+B
+.
+1
+
+C
+.
+3
+
+D
+.
+4
+
+正確答案: B
+21.有關 44C 每日銷退維護功能選項可以執行那些單據作業性質？ (1)銷貨 (2)招待 (3)銷退 (4)銷折。 回答錯誤
+單選題 (2 分) 0分
+
+A
+.
+34
+
+B
+.
+12
+
+C
+.
+24
+
+D
+.
+13
+
+正確答案: A
+22.一般大企業的採購流程作業中，採購前會有何種作業程序？ 
+單選題 (2 分) 2分
+
+A
+.
+請購 
+
+B
+.
+收貨 
+
+C
+.
+品檢 
+
+D
+.
+入庫
+
+正確答案: A
+23.
+可用來登錄每日銷貨退回之功能選項為?
+ 
+單選題 (2 分) 2分
+
+A
+.
+44J.商品銷貨分析。
+
+B
+.
+44C.每日銷退維護
+
+C
+.
+44A.每日銷貨維護
+
+D
+.
+44I.客戶銷貨分析
+
+正確答案: B
+24.
+請問當商品進貨或退貨作業完成時會獲取何項資訊，以利往後可以在「25A.每日傳票維護」中查詢與追蹤該次進貨或退貨內容?
+ 回答錯誤
+單選題 (2 分) 0分
+
+A
+.
+立帳傳票
+
+B
+.
+單據編號
+
+C
+.
+ 單據日期
+
+D
+.
+廠商編號
+
+正確答案: A
+25.請問「94A.客戶資料維護」是屬於何種模組下之功能？ 
+單選題 (2 分) 2分
+
+A
+.
+銷貨模組
+
+B
+.
+生產模組
+
+C
+.
+庫存模組
+
+D
+.
+收款模組
+
+正確答案: A
+26.請問「92A.會計科目維護」是屬於何種模組下之功能？ 回答錯誤
+單選題 (2 分) 0分
+
+A
+.
+付款模組
+
+B
+.
+財務模組
+
+C
+.
+收款模組
+
+D
+.
+總帳模組
+
+正確答案: D
+27.
+欲新增一筆銷貨單可在那些功能選項中執行 (1)44A 每日銷貨維護 (2)91F 銀行帳戶維護 (3)93A員工資料維護 
+ 
+單選題 (2 分) 2分
+
+A
+.
+1
+
+B
+.
+2
+
+C
+.
+3
+
+正確答案: A
+28.
+單據作業中列為招待說明時對庫存(1)有影響 (2)無影響 (3)依金額而定 (4)依數量而定?
+ 
+單選題 (2 分) 2分
+
+A
+.
+2
+
+B
+.
+1
+
+C
+.
+3
+
+D
+.
+4
+
+正確答案: B
+
+30.一般大企業的採購流程作業中，收貨前會有何種作業程序？
+ 回答錯誤
+複選題 (2 分) 0分
+
+A
+.
+請購
+
+B
+.
+品檢
+
+C
+.
+採購
+
+D
+.
+入庫
+
+正確答案: A C
+31.
+以下何種功能選項可以執行登錄已進貨商品的退回作業?
+ 
+單選題 (2 分) 2分
+
+A
+.
+93A 員工資料維護
+
+B
+.
+54A 廠商進貨維護
+
+C
+.
+95A 廠商資料維護
+
+D
+.
+54C 廠商進退維護
+
+正確答案: D
+32.可用來建立行銷專案，亦可瀏覽該行銷專案傳票狀況之功能選項為？  回答錯誤
+單選題 (2 分) 0分
+
+A
+.
+94A 客戶資料維護
+
+B
+.
+(A) 44A 每日銷貨維護
+
+C
+.
+91S 行銷專案維護
+
+D
+.
+44C每日銷退維護
+
+正確答案: C
+33.
+母親節將近，PAPA PUFF 泡芙專賣店打算利用這次的節日提升銷售業績，推出只要加入PAPA PUFF 泡芙專賣店的專屬會員，即可享有母親節會員專屬優惠，泡芙買一送一，請問可以使用本系統中的何項功能，來協助此次會員管理與行銷活動 (1) 94A.客戶資料維護 (2) 44A.每日銷貨維護 (3) 44J.商品銷貨分析 (4) 91S.行銷專案維護
+ 回答錯誤
+單選題 (2 分) 0分
+
+A
+.
+124
+
+B
+.
+134
+
+C
+.
+234
+
+D
+.
+123
+
+正確答案: A
+34.
+可用來建立客戶資料之功能選項為 (1)44A 每日銷貨維護 (2)44C 每日銷退維護 (3)94A 客戶資料維護 (4)91S 行銷專案維護
+ 
+單選題 (2 分) 2分
+
+A
+.
+2
+
+B
+.
+1
+
+C
+.
+4
+
+D
+.
+3
+
+正確答案: D
+35.
+銷貨單據作業執行時對庫存(1)有影響(2)無影響(3)依金額而定(4)依數量而定
+ 
+單選題 (2 分) 2分
+
+A
+.
+4
+
+B
+.
+1
+
+C
+.
+3
+
+D
+.
+2
+
+正確答案: B
+36.
+前陣子PAPA PUFF 泡芙專賣店向供應商「日式甜點烘焙坊」賒購了一批抹茶泡芙，現在已有資金並且打算償還這筆債務，請問可以使用本系統中的何項功能查詢此次應當付清的金額 (1) 54I.廠商進貨分析 (2) 54J.材料進貨分析 (3) 54C 廠商進退維護 (4) 54A.廠商進貨維護 ?
+ 回答錯誤
+單選題 (2 分) 0分
+
+A
+.
+124
+
+B
+.
+13
+
+C
+.
+1
+
+D
+.
+12
+
+正確答案: A
+37.
+請問如需在「商品中類」的下拉式選單增加一類商品，需在哪個功能下新增?
+  回答錯誤
+單選題 (2 分) 0分
+
+A
+.
+萬用片語維護。
+
+B
+.
+材料領用維護
+
+C
+.
+材料商品維護
+
+D
+.
+商品配方維護
+正確答案: A
+38.
+銷退單據作業是在何種功能選項下執行(1)54A 廠商進貨維護(2)54C 廠商進退維護(3)44A 每日銷售維護(4)44C 每日銷退維護
+ 回答錯誤
+單選題 (2 分) 0分
+
+A
+.
+1
+
+B
+.
+4
+
+C
+.
+3
+
+D
+.
+2
+
+正確答案: B
+39.
+進貨單據作業是在何種功能選項下執行 (1)54A 廠商進貨維護 (2)54C 廠商進退維護 (3)44A 每日銷售維護 (4)44C 每日銷退維護
+ 回答錯誤
+單選題 (2 分) 0分
+
+A
+.
+1
+
+B
+.
+4
+
+C
+.
+2
+
+D
+.
+3
+
+正確答案: A
+40.請問「93A.員工資料維護」是屬於何種模組下之功能？ 回答錯誤
+單選題 (2 分) 0分
+
+A
+.
+生產模組
+
+B
+.
+銷貨模組
+
+C
+.
+採購模組
+
+D
+.
+庫存模組 
+
+正確答案: C
+41.請問如需在系統中增加一筆新的商品，需使用系統中哪一功能？ 
+單選題 (2 分) 2分
+
+A
+.
+廠商進貨維護
+
+B
+.
+商品配方維護
+
+C
+.
+每日傳票維護
+
+D
+.
+材料商品維護
+
+正確答案: D
+42.
+欲新增一筆退貨單可在那些功能選項中執行 (1)44C 每日銷退維護 (2)91F 銀行帳戶維護 (3)93A員工資料維護 (4)所有選項皆是
+ 
+單選題 (2 分) 2分
+
+A
+.
+4
+
+B
+.
+2
+
+C
+.
+3
+
+D
+.
+1
+
+正確答案: D
+43.Chris 店長想在聖誕節的檔期(12/20~12/25)，低價促銷 1000 個聖誕泡芙。請問 Chris 店長可以透過「餐飲後勤管理系統」的哪一種功能查詢聖誕泡芙在專案期間的銷售狀況？
+ 回答錯誤
+單選題 (2 分) 0分
+
+A
+.
+91S.行銷專案維護
+
+B
+.
+44C.每日銷退分析
+
+C
+.
+ 44J.商品銷售分析
+
+D
+.
+54J.材料進貨分析
+
+正確答案: A
+44.
+銷貨單據作業是在何種功能選項下執行(1)54A 廠商進貨維護(2)54C 廠商進退維護(3)44A 每日銷售維護(4)44C 每日銷退維護
+ 
+單選題 (2 分) 2分
+
+A
+.
+1
+
+B
+.
+2
+
+C
+.
+3
+
+D
+.
+4
+
+正確答案: C
+45.一般大企業的採購流程作業中，採購後會有何種作業程序？ 回答錯誤
+單選題 (2 分) 0分
+
+A
+.
+品檢
+
+B
+.
+收貨
+
+C
+.
+入庫
+
+D
+.
+所有選項皆是
+
+正確答案: D
+46.
+新增採購單可以在何種功能選項下執行 (1)54A 廠商進貨維護 (2)92A 會計科目維護 (3)91F 銀行帳戶維護 (4)93A 員工資料維護?
+ 回答錯誤
+單選題 (2 分) 0分
+
+A
+.
+3
+
+B
+.
+1
+
+C
+.
+4
+
+D
+.
+2
+
+正確答案: B
+47.Chris 店長想瞭解「PAPA PUFFS 泡芙專賣店」販售的各類泡芙， 哪一種口味的銷售狀況最佳。請問 Chris 店長可以透過「餐飲後勤管理系統」的哪一種功能進行銷售狀況的查詢？ 
+單選題 (2 分) 2分
+
+A
+.
+44C.每日銷退分析
+
+B
+.
+54J.材料進貨分析
+
+C
+.
+44I.顧客銷貨分析
+
+D
+.
+ 44J.商品銷售分析
+
+正確答案: D
+48.
+「PAPA PUFFS 泡芙專賣店」向「日式甜點烘焙坊」進了一批「五穀雜糧麵包」，但Chris 店長點貨時發現有5 個麵包已經被壓扁，因此想退貨給「日式甜點烘焙坊」，Chris 店長將透過「餐飲後勤管理系統」的「54C.廠商進退維護」功能進行退貨流程。請問「54C.廠商進退維護」功能屬於下列何種模組?
+ 回答錯誤
+單選題 (2 分) 0分
+
+A
+.
+銷貨模組
+
+B
+.
+庫存模組
+
+C
+.
+採購模組 
+
+D
+.
+付款模組。
+
+正確答案: C
+49.餐飲資訊系統正式上線後執行「採購作業」時，何種相關採購資料之維度可以進一步做交叉分析？ 回答錯誤
+單選題 (2 分) 0分
+
+A
+.
+所有選項皆是
+
+B
+.
+材料
+
+C
+.
+月份
+
+D
+.
+採購廠商
+
+正確答案: A
+50.以下何種功能選項可以執行員工資料建立，亦可瀏覽傳票的子科目是員工者為？
+ 
+單選題 (2 分) 2分
+
+A
+.
+93A 員工資料維護
+
+B
+.
+95A 廠商資料維護
+
+C
+.
+54A 廠商進貨維護
+
+D
+.
+54C 廠商進退維護
+
+正確答案: A
+  </script>
+
+  <script id="source-analysis" type="text/plain">
+1.下列何者是「17C.同期損益分析」的項目？ 
+單選題 (2 分) 2分
+
+A
+.
+累至本期
+
+B
+.
+上期金額
+
+C
+.
+本期金額
+
+D
+.
+所有選項皆是
+
+正確答案: D
+2.請問在「10L.材料ABC分析」中，等級A設為「50%」、等級B設為「30%」，下列哪一件材料會被歸成B級？ 
+單選題 (2 分) 2分
+
+A
+.
+抹茶泡芙，本期累計占比：72%
+
+B
+.
+水果泡芙，本期累計占比：39%
+
+C
+.
+鮮奶泡芙，本期累計占比：100%
+
+正確答案: A
+3.
+關於進價差異分析報表，下列敘述何者錯誤？
+ 
+單選題 (2 分) 2分
+
+A
+.
+漲幅=(本次單價-前次單價)/前次單價
+
+B
+.
+了解商品的進貨成本，採購價格的漲跌幅度
+
+C
+.
+若某產品有3 次進貨資料，日期分別在8/2、8/5、8/10，進貨差異分析是計算8/2 及8/5 的資料
+
+D
+.
+若某產品上次進貨單價為10 元，本次進貨單價為12 元，則此產品進價漲幅為20%。
+
+正確答案: C
+4.
+請問「餐飲後勤管理系統」的「總帳管理模組」中，可針對傳票明細的內容進行各種條件的篩選，這也是會計人員最佳的分析工具。請問上述的系統功能，最有可能是「餐飲後勤管理系統」的「總帳管理模組」中的何種功能?
+ 
+單選題 (2 分) 2分
+
+A
+.
+12A.傳票版型維護
+
+B
+.
+25A.每日傳票維護
+
+C
+.
+25M.傳票彙總分析
+
+D
+.
+91F.銀行帳戶維護
+正確答案: C
+5.關於「25A.每日傳票維護」，借方金額與貸方金額是否一定要平衡？ 回答錯誤
+單選題 (2 分) 0分
+
+A
+.
+否，一樣可以存檔
+
+B
+.
+看當初系統設定
+
+C
+.
+是，一定要借貸平衡，才能存檔
+
+D
+.
+是，一定要借貸平衡，才能核准
+
+正確答案: D
+6.請問哪可以看到會計科目餘額？ 
+單選題 (2 分) 2分
+
+A
+.
+所有選項皆是
+
+B
+.
+92A.會計科目維護
+
+C
+.
+25M.傳票匯總分析
+
+正確答案: A
+7.
+請問「RFM 分析」分別代表哪三個英文單字?
+ 
+單選題 (2 分) 2分
+
+A
+.
+Recency、Factory、Money。
+
+B
+.
+Recency、Frequency、Monetary
+
+C
+.
+Recency、Frequency、Money
+
+D
+.
+Rank、Frequency、Monetary Recency、Firm、Monetary
+
+正確答案: B
+8.請問在哪一個功能建立盤虧的結果？ 回答錯誤
+單選題 (2 分) 0分
+
+A
+.
+62E.盤點調增維護
+
+B
+.
+85B.進耗存別關帳
+
+C
+.
+62G.盤點調減維護
+
+D
+.
+ 85V.商品進耗分析
+
+正確答案: C
+9.
+Chris 店長想要查詢系統中的一筆傳票「201501010003」，並想知道該筆傳票資料的銀行存款金額。請問Chris 店長最有可能使用「餐飲後勤管理系統」中的何種功能的來達成上述目標?
+ 回答錯誤
+單選題 (2 分) 0分
+
+A
+.
+91F.銀行帳戶維護
+
+B
+.
+25M.傳票彙總分析
+
+C
+.
+12A.傳票版型維護
+
+D
+.
+25A.每日傳票維護
+
+正確答案: B
+10.
+Chris 店長想瞭解「PAPA PUFFS 泡芙專賣店」在2015/01/01 當天所有單據，想瞭解當天的每一筆交易的狀況。請問Chris 店長可以透過「餐飲後勤管理系統」的哪一種功能進行每日單據的查詢?
+ 回答錯誤
+單選題 (2 分) 0分
+
+A
+.
+ 85B.進耗存別關帳
+
+B
+.
+ 62G.盤點調減維護
+
+C
+.
+67J.單據異動分析。
+
+D
+.
+62E.盤點調增維護
+
+正確答案: C
+11.
+請問「財務模組」中，可以「依傳票中的專案代碼彙總成資產負債表、損益表、應收、應付的科目餘額」為下列何項功能 (1) 16A.年度費用分析 (2) 16C.同期費用分析 (3) 17V.專案損益分析(4) 17C.同期損益分析?
+ 回答錯誤
+單選題 (2 分) 0分
+
+A
+.
+4
+
+B
+.
+3
+
+C
+.
+2
+
+D
+.
+1
+
+正確答案: B
+12.請問在「25M.傳票匯總分析」，如何執行交叉分析？ 
+單選題 (2 分) 2分
+
+A
+.
+所有選項皆可
+
+B
+.
+Ctrl+F9
+
+C
+.
+Ctlr+T
+
+正確答案: C
+13.請問「10L.材料ABC分析」主要用來分析哪些資料？ 
+單選題 (2 分) 2分
+
+A
+.
+分析材料的重要性等級。
+
+B
+.
+分析商品的重要性等級。
+
+C
+.
+分析客戶購買的三大行為，最近一次，頻率，金額等。
+
+D
+.
+分析客戶購買的三大行為，最近一次，頻率，金額等。
+
+正確答案: A
+14.
+Chris 店長想瞭解「PAPA PUFFS 泡芙專賣店」在2015/01/01 當天所有單據，想瞭解當天的每一筆交易的狀況。請問Chris 店長可以透過「餐飲後勤管理系統」的哪一種功能進行每日單據的查詢?
+ 
+單選題 (2 分) 2分
+
+A
+.
+62E.盤點調增維護
+
+B
+.
+ 62G.盤點調減維護
+
+C
+.
+67J.單據異動分析。
+
+D
+.
+ 85B.進耗存別關帳
+
+正確答案: C
+15.
+關於廠商 RFM 分析報表，下列敘述何者正確？
+ 
+單選題 (2 分) 2分
+
+A
+.
+A 等的廠商是我們最不依賴的廠商，可以不跟他打好關係
+
+B
+.
+跟該廠商最近採購之交易金額越少越好，RFM 分數越高
+
+C
+.
+跟該廠商最近採購之交易次數越多越好，RFM 分數越高
+
+D
+.
+跟該廠商最近一次採購之交易時間離上一次越久越好，RFM 分數越高
+
+正確答案: C
+16.如何利用「18A.資產負債關帳」查詢2014年期初的餘額？ 
+單選題 (2 分) 2分
+
+A
+.
+年度月份設為2014/12
+
+B
+.
+年度月份設為2013/12
+
+C
+.
+年度月份設為2014/01
+
+D
+.
+年度月份設為2014/02
+
+正確答案: B
+17.下面哪一個科目適合設定銀行存款子科目？ 
+單選題 (2 分) 2分
+
+A
+.
+銀行帳戶
+
+B
+.
+商品
+
+C
+.
+半成品
+
+D
+.
+庫存現金
+
+正確答案: A
+18.
+請問如需減少一品項之期末成本來調整月加權平均計算的小數誤差，需使用系統中哪一功能?
+ 
+單選題 (2 分) 2分
+
+A
+.
+ 62G.盤點調減維護
+
+B
+.
+ 85B.進耗存別關帳
+
+C
+.
+62E.盤點調增維護 
+
+D
+.
+85V.商品進耗分析
+
+正確答案: A
+19.
+請問下列何者非「總帳管理模組」的系統功能?
+ 回答錯誤
+單選題 (2 分) 0分
+
+A
+.
+25A.每日傳票維護
+
+B
+.
+16A.年度費用分析
+
+C
+.
+12A.傳票版型維護
+
+D
+.
+91F.銀行帳戶維護
+正確答案: B
+20.請問「10M.客戶RFM分析」主要用來分析哪些資料？ 
+單選題 (2 分) 2分
+
+A
+.
+期間首次交易
+
+B
+.
+期間平均金額
+
+C
+.
+期間交易次數
+
+D
+.
+所有選項皆是
+
+正確答案: D
+21.
+Chris 店長想透過「總帳模組」進行「年度的費用或損益分析、同期的費用或損益分析、專案損益分析等。請問「餐飲後勤管理系統」中的何種功能的能夠達成上述目標?
+ 回答錯誤
+單選題 (2 分) 0分
+
+A
+.
+12O.待沖傳票維護
+
+B
+.
+91F.銀行帳戶維護
+
+C
+.
+25A.每日傳票維護
+
+D
+.
+92A.會計科目維護
+
+正確答案: C
+22.
+Chris 店長想查看2014 年10 月份的「各項銷貨收入明細」。請問Chris 店長最有可能使用「餐飲後勤管理系統」中的何種功能才能查到所需的資料 ?
+ 回答錯誤
+單選題 (2 分) 0分
+
+A
+.
+18A.資產負債關帳
+
+B
+.
+17A.年度損益分析
+
+C
+.
+17V.專案損益分析
+
+D
+.
+16C.同期費用分析
+
+正確答案: B
+23.
+進價差異分析報表主要功能及目的為何?
+ 回答錯誤
+單選題 (2 分) 0分
+
+A
+.
+以指定月份比較同一商品或材料，最近二次的價格差異
+
+B
+.
+分析產品的重要性等級
+
+C
+.
+對商品購入成本或製成品生產成本與市價的比較
+
+D
+.
+分析材料的重要性等級
+
+正確答案: A
+24.請問「10N.商品ABC分析」主要用來分析哪些資料？ 回答錯誤
+單選題 (2 分) 0分
+
+A
+.
+分析客戶購買的三大行為，最近一次，頻率，金額等。
+
+B
+.
+分析商品的重要性等級。
+
+C
+.
+分析廠商採購的三大行為，最近一次，頻率，金額等。
+
+D
+.
+ 分析材料的重要性等級。
+
+正確答案: B
+25.請問在「10M.客戶RFM分析」功能裡面，可以查詢什麼資訊？ 回答錯誤
+單選題 (2 分) 0分
+
+A
+.
+廠商的交易次平均金額
+
+B
+.
+廠商的首次交易日期
+
+C
+.
+客戶的首次交易日期
+
+D
+.
+廠商的交易次數
+
+正確答案: C
+26.請問在「67J.單據異動分析」功能裡面，可以查詢到哪些單據？ 
+單選題 (2 分) 2分
+
+A
+.
+進貨單、進退單
+
+B
+.
+領料單、入庫單
+
+C
+.
+銷貨單、銷退單
+
+D
+.
+所有選項皆是
+
+正確答案: D
+27.
+「PAPA PUFFS 泡芙專賣店」開業也近2 年了，Chris 店長想使用「財務模組」的各項功能來瞭解2014 年全年的相關費用，如薪資費用、伙食費、旅費、運費、廣告費、租金費用與銷貨成本等。請問下列何功能不應該出現在「財務模組」的選項?
+ 
+單選題 (2 分) 2分
+
+A
+.
+16A.年度費用分析
+
+B
+.
+18A.資產負債關帳
+
+C
+.
+16C.同期費用分析
+
+D
+.
+92A.會計科目維護
+
+正確答案: D
+28.
+「餐飲後勤管理系統」中的何項「傳票」特色，可以快速處裡每個月都會重複發生的傳票，以達到節省時間的成效?
+ 
+單選題 (2 分) 2分
+
+A
+.
+會計子目
+
+B
+.
+傳票版型
+
+C
+.
+立沖帳
+
+D
+.
+會計科目維護
+
+正確答案: B
+29.請問下列哪一種功能可以查詢到單一品項的「收入金額」、「成本金額」? 回答錯誤
+單選題 (2 分) 0分
+
+A
+.
+44A. 每日銷貨維護
+
+B
+.
+ 54A. 廠商進貨維護
+
+C
+.
+ 94A. 客戶資料維護
+
+D
+.
+ 96D. 材料商品維護
+
+正確答案: D
+30.
+請問「餐飲後勤管理系統」中，「總帳管理模組」包含下列哪幾功能 (1) 91F.銀行帳戶維護 (2)12A.傳票版型維護 (3) 25A.每日傳票維護 (4) 16A.年度費用分析 (5) 92A.會計科目維護?
+ 回答錯誤
+單選題 (2 分) 0分
+
+A
+.
+2345
+
+B
+.
+1234
+
+C
+.
+12345
+
+D
+.
+1235
+
+正確答案: D
+31.
+關於客戶RFM 分析報表，下列敘述何者錯誤？
+ 
+單選題 (2 分) 2分
+
+A
+.
+跟該客戶最近交易金額、次數越高越好，RFM 分數越高
+
+B
+.
+我們應該花較多的資源給 RFM 分數較高的客戶
+
+C
+.
+我們應該花較多的資源給 RFM 分數較低的客戶
+
+D
+.
+跟該客戶最近一次交易時間離上一次越短越好，RFM 分數越高
+
+正確答案: C
+32.
+Chris 店長想查看2014 年全年的費用科目的金額。請問Chris 店長在「16A.年度費用分析」功能點選任一「會計科目」可以鏈結到下列哪兩點功能，進而追蹤到相關的交易明細 (1) 16A.年度費用分析 (2) 25M.傳票彙整分析 (3) 17V.專案損益分析 (4) 25A.每日傳票維護?
+ 
+單選題 (2 分) 2分
+
+A
+.
+13
+
+B
+.
+23
+
+C
+.
+24
+
+D
+.
+12
+
+正確答案: C
+33.請問在「10F.廠商RFM分析」功能裡面，可以查詢什麼資訊？ 回答錯誤
+單選題 (2 分) 0分
+
+A
+.
+客戶的交易次數
+
+B
+.
+客戶的交易次平均金額
+
+C
+.
+ 廠商的首次交易日期
+
+D
+.
+ 客戶的首次交易日期
+
+正確答案: C
+34.
+請問在高明餐飲後勤管理系統中，透過分析產品在某期間的銷售佔比，並協助管理者評估商品重要性，是哪一個報表？
+ 
+單選題 (2 分) 2分
+
+A
+.
+商品 ABC 分析報表
+
+B
+.
+材料 ABC 分析報表
+
+C
+.
+廠商 RFM 分析報表
+
+D
+.
+客戶 RFM 分析報表
+
+正確答案: A
+35.
+當新增一筆盤盈單後，可使用系統中哪一功能來查詢正確的期末金額?
+ 回答錯誤
+單選題 (2 分) 0分
+
+A
+.
+ 85B.進耗存別關帳
+
+B
+.
+ 62G.盤點調減維護
+
+C
+.
+85V.商品進耗分析
+
+D
+.
+62E.盤點調增維護 
+
+正確答案: A
+36.
+Chris 店長想查看「PAPA PUFFS 泡芙專賣店」2014 年「10 月份的資產負債」。請問Chris 店長最有可能使用「餐飲後勤管理系統」中的何種功能才能查到所需的資料?
+ 
+單選題 (2 分) 2分
+
+A
+.
+16C.同期費用分析。
+
+B
+.
+16A.年度費用分析
+
+C
+.
+17V.專案損益分析
+
+D
+.
+18A.資產負債關帳
+
+正確答案: D
+37.
+請問在高明餐飲後勤管理系統中，透過分析向廠商採購的行為，如最近一次採購、採購頻率、採購金額，並協助管理者評估廠商的依賴性，是哪一個報表？
+ 回答錯誤
+單選題 (2 分) 0分
+
+A
+.
+成本市價分析報表。
+
+B
+.
+進價差異分析報表
+
+C
+.
+廠商RFM 分析報表
+
+D
+.
+材料 ABC 分析報表
+
+正確答案: C
+38.下列哪個會計科目會出現在「12O.待沖傳票分析」？ 回答錯誤
+單選題 (2 分) 0分
+
+A
+.
+暫收款、暫付款
+
+B
+.
+應收票據
+
+C
+.
+應付帳款
+
+D
+.
+所有選項皆是
+
+正確答案: A
+39.請問下列哪項會計科目不會出現在「17A.年度損益分析」？ 回答錯誤
+單選題 (2 分) 0分
+
+A
+.
+庫存現金 
+
+B
+.
+薪資支出  
+
+C
+.
+郵電費
+
+D
+.
+銷貨成本
+
+正確答案: A
+40.下列何者不適合放在交叉分析表中？ 
+單選題 (2 分) 2分
+
+A
+.
+ 專案名稱
+
+B
+.
+ 對象編號
+
+C
+.
+ 序號
+
+D
+.
+會計科目
+
+正確答案: C
+41.請問「10F.廠商RFM分析」主要用來分析哪種資料？ 回答錯誤
+單選題 (2 分) 0分
+
+A
+.
+分析向廠商採購的三大行為，最近一次，頻率，金額等。
+
+B
+.
+分析商品的重要性等級。
+
+C
+.
+ 以指定月份比較同一商品或材料，最近二次的價格差異。
+
+D
+.
+分析材料的重要性等級。
+
+正確答案: A
+42.
+請問在高明餐飲後勤管理系統中，透過分析客戶的消費行為，如最近一次消費時間、消費頻率、消費金額，並協助管理者評估優質客戶，是哪一個報表？
+
+ 
+單選題 (2 分) 2分
+
+A
+.
+廠商RFM 分析報表
+
+B
+.
+材料ABC 分析報表
+
+C
+.
+客戶ABC 分析報表。
+
+D
+.
+客戶RFM 分析報表
+
+正確答案: D
+43.雙擊「盤點調整維護」的立帳傳票，顯示會計分錄為？ 回答錯誤
+單選題 (2 分) 0分
+
+A
+.
+ 借：庫存盤盈，貸：商品
+
+B
+.
+ 借：商品，貸：庫存盤損
+
+C
+.
+ 借：商品，貸：庫存盤盈
+
+D
+.
+ 借：庫存盤損，貸：商品
+
+正確答案: C
+44.
+「PAPA PUFFS 泡芙專賣店」開業也近2 年了，Chris 店長想要比較今年父親節(8 月)和去年的父親節(8 月)的「銷貨收入」狀況。請問Chris 店長應使用「財務模組」中的何種功能才能查詢? 
+ 回答錯誤
+單選題 (2 分) 0分
+
+A
+.
+16C.同期費用分析。
+
+B
+.
+17C.同期損益分析
+
+C
+.
+17V.專案損益分析
+
+D
+.
+16A.年度費用分析
+
+正確答案: B
+45.
+請問如需新增一筆盤虧單來調整庫存，需使用系統中哪一功能?
+ 
+單選題 (2 分) 2分
+
+A
+.
+85B.進耗存別關帳
+
+B
+.
+62E.盤點調增維護 
+
+C
+.
+85V.商品進耗分析
+
+D
+.
+62G.盤點調減維護
+
+正確答案: D
+46.請問下列哪一個功能可以執行會計關帳作業？ 
+單選題 (2 分) 2分
+
+A
+.
+「25A.每日傳票維護」
+
+B
+.
+「54A.廠商進貨維護」
+
+C
+.
+「18A.資產負債關帳」
+
+D
+.
+「85B.進耗存別關帳」
+
+正確答案: C
+47.
+你會登記報名參加  中央大學ERP 學會舉辦的 "ERP 基礎檢定" 的證照考試嗎?
+
+(新台幣 1,000 元，團報 20 人以上享 8 折優惠，50 題單選題，每題 2 分，70 分及格。)
+ 回答錯誤
+是非題 (0 分) 0分
+
+A
+.
+會
+
+B
+.
+不會
+
+正確答案: A
+48.
+當新增一筆品項之調減單後，可使用系統中哪一功能來查詢該品項之期末金額?
+ 回答錯誤
+單選題 (2 分) 0分
+
+A
+.
+85V.商品進耗分析
+
+B
+.
+62E.盤點調增維護 
+
+C
+.
+62G.盤點調減維護
+
+D
+.
+85B.進耗存別關帳
+
+正確答案: D
+49.在「85V.商品進號分析」，會依據哪些類別做彙整？ 回答錯誤
+單選題 (2 分) 0分
+
+A
+.
+原料
+
+B
+.
+所有選項皆是
+
+C
+.
+商品
+
+D
+.
+ 製成品
+
+正確答案: B
+50.
+下列哪一功能可以查詢單一月份每項產品之庫存數量與銷售成本?
+ 回答錯誤
+單選題 (2 分) 0分
+
+A
+.
+85V.商品進耗分析
+
+B
+.
+62G.盤點調減維護
+
+C
+.
+62E.盤點調增維護
+
+D
+.
+ 85B.進耗存別關帳
+
+正確答案: D
+51.
+當新增一筆品項之調增單後，可使用系統中哪一功能來查詢該品項之加權單價?
+ 
+單選題 (2 分) 2分
+
+A
+.
+ 62G.盤點調減維護
+
+B
+.
+62E.盤點調增維護 
+
+C
+.
+85V.商品進耗分析
+
+D
+.
+ 85B.進耗存別關帳
+
+正確答案: D
+  </script>
+
+  <script>
+    const letters = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+
+    function cleanText(text) {
+      return text
+        .replace(/\r/g, "")
+        .replace(/[ \t]+\n/g, "\n")
+        .replace(/\n{3,}/g, "\n\n")
+        .trim();
+    }
+
+    function parseRawQuestions(raw, sourceName, startOffset) {
+      const chunks = cleanText(raw)
+        .split(/\n(?=\d+\s*\.)/g)
+        .map(chunk => chunk.trim())
+        .filter(Boolean);
+
+      return chunks.map((chunk, index) => {
+        const answerMatch = chunk.match(/正確答案:\s*([A-Z](?:\s+[A-Z])*)/);
+        if (!answerMatch) return null;
+
+        const answer = answerMatch[1].trim().split(/\s+/);
+        const beforeAnswer = chunk.slice(0, answerMatch.index).trim();
+        const firstOption = beforeAnswer.search(/\nA\s*\n\.\s*\n/);
+        if (firstOption === -1) return null;
+
+        const questionBlock = beforeAnswer.slice(0, firstOption);
+        const optionBlock = beforeAnswer.slice(firstOption);
+        const numberMatch = questionBlock.match(/^(\d+)\s*\./);
+        const originalNumber = numberMatch ? Number(numberMatch[1]) : index + 1;
+        const text = cleanQuestionText(questionBlock.replace(/^\d+\s*\.\s*/, ""));
+        const options = parseOptions(optionBlock);
+        const type = optionBlock.includes("複選題") || answer.length > 1 ? "multi" : "single";
+        const category = inferCategory(`${text}\n${Object.values(options).join("\n")}`);
+
+        if (!text || !Object.keys(options).length) return null;
+
+        return {
+          id: startOffset + index + 1,
+          originalNumber,
+          source: sourceName,
+          category,
+          type,
+          text,
+          options,
+          answer,
+          explanation: buildExplanation(answer, options, category)
+        };
+      }).filter(Boolean);
+    }
+
+    function cleanQuestionText(text) {
+      return cleanText(text)
+        .replace(/回答錯誤/g, "")
+        .replace(/單選題\s*\([^)]*\)\s*\S*/g, "")
+        .replace(/複選題\s*\([^)]*\)\s*\S*/g, "")
+        .replace(/是非題\s*\([^)]*\)\s*\S*/g, "")
+        .replace(/單選題/g, "")
+        .replace(/複選題/g, "")
+        .replace(/是非題/g, "")
+        .trim();
+    }
+
+    function parseOptions(optionBlock) {
+      const options = {};
+      const pattern = /\n([A-Z])\s*\n\.\s*\n([\s\S]*?)(?=\n[A-Z]\s*\n\.\s*\n|$)/g;
+      let match;
+      while ((match = pattern.exec(`\n${optionBlock}`))) {
+        const letter = match[1];
+        let label = cleanText(match[2])
+          .replace(/回答錯誤/g, "")
+          .replace(/單選題\s*\([^)]*\)\s*\S*/g, "")
+          .replace(/複選題\s*\([^)]*\)\s*\S*/g, "")
+          .replace(/是非題\s*\([^)]*\)\s*\S*/g, "")
+          .trim();
+        if (label) options[letter] = label;
+      }
+      return options;
+    }
+
+    function inferCategory(text) {
+      if (/RFM|ABC|分析|報表|交叉|篩選|銷售狀況|進價差異|專案期間|異動/.test(text)) return "分析報表";
+      if (/傳票|總帳|會計|損益|資產負債|銀行|借方|貸方|科目|關帳|待沖/.test(text)) return "總帳財務";
+      if (/盤點|盤盈|盤虧|庫存|進耗|品項|調增|調減|成本|加權|期末/.test(text)) return "庫存盤點";
+      if (/進貨|進退|廠商|採購|退貨|請購|收貨|品檢|入庫|應付/.test(text)) return "採購進貨";
+      if (/銷貨|銷退|客戶|會員|行銷|招待|銷折|應收/.test(text)) return "銷貨客戶";
+      if (/萬用片語|員工|材料商品|商品配方|商品中類|資料維護|系統維護|新增.*商品/.test(text)) return "基礎資料";
+      return "ERP 概念";
+    }
+
+    function buildExplanation(answer, options, category) {
+      const correct = answer.map(letter => `${letter}. ${options[letter] || ""}`).join("、");
+      const tips = {
+        "採購進貨": "看到進貨、進退、廠商、請購、採購流程時，優先對應採購模組與 54 系列功能。",
+        "銷貨客戶": "看到銷貨、銷退、客戶、會員、行銷活動時，優先對應銷貨模組、客戶資料與 44/91S 相關功能。",
+        "總帳財務": "看到傳票、會計科目、損益、資產負債、關帳時，通常是總帳或財務相關功能。",
+        "庫存盤點": "看到盤盈、盤虧、調增、調減、進耗存與期末金額時，通常在庫存盤點或關帳分析中判斷。",
+        "分析報表": "看到 RFM、ABC、交叉分析、彙總分析或報表名稱時，要抓報表分析目的與對象。",
+        "基礎資料": "看到資料維護、商品、員工、萬用片語等，通常是主檔或系統維護功能。",
+        "ERP 概念": "這類題多考流程、ERP 優勢或系統觀念。"
+      };
+      return `正確答案：${correct}<br>${tips[category] || ""}`;
+    }
+
+    const questions = [
+      ...parseRawQuestions(document.getElementById("source-operations").textContent, "作業模組題", 0),
+      ...parseRawQuestions(document.getElementById("source-analysis").textContent, "分析財務題", 1000)
+    ];
+
+    const state = {
+      filter: "全部",
+      order: questions.map(q => q.id),
+      current: 0,
+      selected: new Set(),
+      answered: new Map(),
+      review: new Set(),
+      reviewMode: false,
+      reviewQueue: [],
+      stats: { correct: 0, total: 0, streak: 0 }
+    };
+
+    const el = {
+      filters: document.getElementById("filters"),
+      score: document.getElementById("score"),
+      accuracy: document.getElementById("accuracy"),
+      streak: document.getElementById("streak"),
+      poolTitle: document.getElementById("poolTitle"),
+      poolMeta: document.getElementById("poolMeta"),
+      quizCard: document.getElementById("quizCard"),
+      emptyState: document.getElementById("emptyState"),
+      categoryBadge: document.getElementById("categoryBadge"),
+      progressBadge: document.getElementById("progressBadge"),
+      questionText: document.getElementById("questionText"),
+      options: document.getElementById("options"),
+      feedback: document.getElementById("feedback"),
+      markBtn: document.getElementById("markBtn"),
+      prevBtn: document.getElementById("prevBtn"),
+      nextBtn: document.getElementById("nextBtn"),
+      submitBtn: document.getElementById("submitBtn"),
+      shuffleBtn: document.getElementById("shuffleBtn"),
+      resetBtn: document.getElementById("resetBtn")
+    };
+
+    function categories() {
+      const counts = new Map([["全部", questions.length]]);
+      questions.forEach(q => counts.set(q.category, (counts.get(q.category) || 0) + 1));
+      return [...counts.entries()];
+    }
+
+    function pool() {
+      const base = state.reviewMode
+        ? questions.filter(q => state.reviewQueue.includes(q.id))
+        : state.filter === "全部"
+          ? questions
+          : questions.filter(q => q.category === state.filter);
+      const byId = new Map(base.map(q => [q.id, q]));
+      return state.order.map(id => byId.get(id)).filter(Boolean);
+    }
+
+    function currentQuestion() {
+      return pool()[state.current];
+    }
+
+    function renderFilters() {
+      el.filters.innerHTML = "";
+      categories().forEach(([category, count]) => {
+        const button = document.createElement("button");
+        button.className = `filter${state.filter === category && !state.reviewMode ? " active" : ""}`;
+        button.dataset.filter = category;
+        button.innerHTML = `<span>${category}</span><small>${count}</small>`;
+        button.addEventListener("click", () => {
+          state.filter = category;
+          state.reviewMode = false;
+          state.current = 0;
+          state.selected.clear();
+          render();
+        });
+        el.filters.appendChild(button);
+      });
+    }
+
+    function render() {
+      renderFilters();
+      renderStats();
+      const list = pool();
+      el.poolTitle.textContent = state.reviewMode ? "錯題複習" : state.filter === "全部" ? "全部題目" : state.filter;
+      el.poolMeta.textContent = `${list.length} 題`;
+
+      if (!list.length) {
+        el.quizCard.hidden = true;
+        el.emptyState.hidden = false;
+        return;
+      }
+
+      el.quizCard.hidden = false;
+      el.emptyState.hidden = true;
+      if (state.current >= list.length) state.current = list.length - 1;
+      const q = currentQuestion();
+      const record = state.answered.get(q.id);
+
+      el.categoryBadge.textContent = `${q.category} · ${q.source} #${q.originalNumber}`;
+      el.progressBadge.textContent = `第 ${state.current + 1} / ${list.length} 題`;
+      el.questionText.textContent = q.text;
+      el.options.innerHTML = "";
+      Object.entries(q.options).forEach(([letter, label]) => {
+        const button = document.createElement("button");
+        button.className = "option";
+        button.dataset.letter = letter;
+        button.innerHTML = `<span class="letter">${letter}</span><span>${label}</span>`;
+        button.addEventListener("click", () => toggleOption(letter));
+        el.options.appendChild(button);
+      });
+
+      el.submitBtn.disabled = state.selected.size === 0 || Boolean(record);
+      el.submitBtn.style.display = record ? "none" : "";
+      el.nextBtn.textContent = nextButtonLabel();
+      el.nextBtn.style.display = record ? "" : "none";
+      el.prevBtn.disabled = state.current === 0;
+      el.markBtn.textContent = state.review.has(q.id) ? "已加入錯題複習" : "加入錯題複習";
+      el.feedback.className = "feedback";
+      el.feedback.innerHTML = "";
+
+      if (record) {
+        paintOptions(q, record);
+        showFeedback(q, record.correct, false);
+      } else {
+        paintOptions(q);
+      }
+    }
+
+    function toggleOption(letter) {
+      const q = currentQuestion();
+      if (state.answered.has(q.id)) return;
+      if (q.type === "multi") {
+        state.selected.has(letter) ? state.selected.delete(letter) : state.selected.add(letter);
+      } else {
+        state.selected = new Set([letter]);
+      }
+      el.submitBtn.disabled = state.selected.size === 0;
+      paintOptions(q);
+    }
+
+    function paintOptions(q, record) {
+      [...el.options.children].forEach(button => {
+        const letter = button.dataset.letter;
+        button.className = "option";
+        if (state.selected.has(letter) && !record) button.classList.add("selected");
+        if (record) {
+          if (q.answer.includes(letter)) button.classList.add("correct");
+          if (record.selected.includes(letter) && !q.answer.includes(letter)) button.classList.add("wrong");
+        }
+      });
+    }
+
+    function submit() {
+      const q = currentQuestion();
+      if (!q || state.answered.has(q.id)) return;
+      const selected = [...state.selected].sort();
+      const correct = selected.join("|") === [...q.answer].sort().join("|");
+      state.answered.set(q.id, { selected, correct });
+      state.stats.total += 1;
+      if (correct) {
+        state.stats.correct += 1;
+        state.stats.streak += 1;
+        state.review.delete(q.id);
+      } else {
+        state.stats.streak = 0;
+        state.review.add(q.id);
+      }
+      el.submitBtn.style.display = "none";
+      el.nextBtn.style.display = "";
+      paintOptions(q, state.answered.get(q.id));
+      showFeedback(q, correct, true);
+      renderStats();
+    }
+
+    function showFeedback(q, correct) {
+      el.feedback.className = "feedback show";
+      el.feedback.innerHTML = `<strong class="${correct ? "good" : "bad"}">${correct ? "答對了" : "再看一次"}</strong><br>${q.explanation}`;
+    }
+
+    function renderStats() {
+      el.score.textContent = state.stats.correct;
+      el.streak.textContent = state.stats.streak;
+      el.accuracy.textContent = state.stats.total ? `${Math.round(state.stats.correct / state.stats.total * 100)}%` : "0%";
+    }
+
+    function isPoolComplete() {
+      const list = pool();
+      return list.length > 0 && list.every(q => state.answered.has(q.id));
+    }
+
+    function beginReviewRound() {
+      state.reviewMode = true;
+      state.reviewQueue = [...state.review];
+      state.reviewQueue.forEach(id => state.answered.delete(id));
+      state.current = 0;
+      state.selected.clear();
+      render();
+    }
+
+    function nextButtonLabel() {
+      if (!isPoolComplete()) return "下一題";
+      if (state.review.size) return state.reviewMode ? "再練錯題" : "開始錯題複習";
+      return "全部答對";
+    }
+
+    function next() {
+      if (isPoolComplete()) {
+        if (state.review.size) {
+          beginReviewRound();
+        }
+        return;
+      }
+      const list = pool();
+      state.current = Math.min(state.current + 1, list.length - 1);
+      state.selected.clear();
+      render();
+    }
+
+    function prev() {
+      state.current = Math.max(0, state.current - 1);
+      state.selected.clear();
+      render();
+    }
+
+    function shuffle() {
+      const ids = questions.map(q => q.id);
+      for (let i = ids.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [ids[i], ids[j]] = [ids[j], ids[i]];
+      }
+      state.order = ids;
+      state.current = 0;
+      state.selected.clear();
+      render();
+    }
+
+    function reset() {
+      state.current = 0;
+      state.selected.clear();
+      state.answered.clear();
+      state.review.clear();
+      state.reviewMode = false;
+      state.reviewQueue = [];
+      state.stats = { correct: 0, total: 0, streak: 0 };
+      render();
+    }
+
+    el.submitBtn.addEventListener("click", submit);
+    el.nextBtn.addEventListener("click", next);
+    el.prevBtn.addEventListener("click", prev);
+    el.shuffleBtn.addEventListener("click", shuffle);
+    el.resetBtn.addEventListener("click", reset);
+    el.markBtn.addEventListener("click", () => {
+      const q = currentQuestion();
+      if (!q) return;
+      state.review.has(q.id) ? state.review.delete(q.id) : state.review.add(q.id);
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>
